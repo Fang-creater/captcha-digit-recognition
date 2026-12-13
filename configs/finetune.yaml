@@ -1,0 +1,34 @@
+# Real-data fine-tuning (stage B), initialised from runs/pretrain/best.pt.
+seed: 43
+
+data:
+  width: 90
+  height: 58
+  train_csv: data/processed/real_train.csv
+  val_csv: data/processed/real_val.csv
+  test_csv: data/processed/real_test.csv
+
+model:
+  digits: 4
+  width: 64
+  dropout: 0.1
+
+training:
+  epochs: 30
+  batch_size: 32
+  lr: 0.0004
+  weight_decay: 0.0001
+  num_workers: 0
+  device: auto
+  threads: 4
+
+augmentation:
+  rotation: 6
+  translate: 0.04
+  scale_min: 0.92
+  scale_max: 1.08
+  color_jitter: 0.2
+
+output:
+  run_dir: runs/finetune
+  checkpoint: runs/finetune/best.pt

@@ -86,6 +86,16 @@ def make_image(fonts: list, width: int, height: int) -> tuple[Image.Image, str]:
         image.paste(decoy, (random.randint(5, max(6, width - 25)), random.randint(0, 8)), decoy)
 
     draw = ImageDraw.Draw(image)
+    # hollow ellipse decoys: the real averaged captcha has several of these
+    for _ in range(random.randint(2, 5)):
+        left = random.randint(0, width - 12)
+        top = random.randint(0, height - 10)
+        draw.ellipse(
+            [left, top, left + random.randint(8, 14), top + random.randint(6, 12)],
+            outline=(random.randint(170, 220),) * 3,
+            width=1,
+        )
+
     for _ in range(random.randint(0, 2)):
         draw.line(
             [
