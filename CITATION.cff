@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this repository, please cite it as below."
-title: "3-digit CAPTCHA recognition (HUSTPass-style)"
-abstract: "A reproducible pipeline for collecting, labelling, training and deploying a 3-digit captcha recogniser."
+title: "4-digit CAPTCHA recognition (HUSTPass-style)"
+abstract: "A reproducible pipeline for collecting, labelling, training and deploying a 4-digit captcha recogniser."
 authors:
   - family-names: "Fang-creater"
     affiliation: "Huazhong University of Science and Technology"

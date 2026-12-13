@@ -31,7 +31,7 @@ def main() -> None:
     device = pick_device(cfg.training.device)
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu")
-    digits = checkpoint.get("digits", 3)
+    digits = checkpoint.get("digits", 4)
     model = CaptchaCNN(
         width=checkpoint.get("width", cfg.model.width),
         dropout=checkpoint.get("dropout", cfg.model.dropout),

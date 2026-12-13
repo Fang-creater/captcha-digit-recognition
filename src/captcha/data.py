@@ -1,4 +1,8 @@
-"""Dataset and PIL-based transforms for fixed-length digit captchas (3 digits).
+"""Dataset and PIL-based transforms for fixed-length digit captchas (4 digits).
+
+The HUSTPass captcha is an **animated GIF**: each frame shows only part of the code as the
+digits scroll horizontally. Averaging the frames reveals all four digits; `load_captcha_image`
+does that before augmentation.
 
 Transforms are implemented with Pillow + NumPy (no torchvision dependency), which keeps the
 project installable in slim environments and makes augmentation easy to reason about.
@@ -13,8 +17,20 @@ from typing import Any
 
 import numpy as np
 import torch
-from PIL import Image, ImageEnhance
+from PIL import Image, ImageEnhance, ImageSequence
 from torch.utils.data import Dataset
+
+
+def load_captcha_image(path: str | pathlib.Path) -> Image.Image:
+    """Load a captcha, averaging all GIF frames (scrolling digits → one composite image)."""
+    with Image.open(path) as image:
+        frames = [frame.convert("RGB") for frame in ImageSequence.Iterator(image)]
+    if len(frames) <= 1:
+        return frames[0]
+
+    arrays = np.stack([np.asarray(frame, dtype=np.float32) for frame in frames], axis=0)
+    averaged = np.clip(arrays.mean(axis=0), 0, 255).astype(np.uint8)
+    return Image.fromarray(averaged, mode="RGB")
 
 
 class CaptchaDataset(Dataset):
@@ -27,7 +43,7 @@ class CaptchaDataset(Dataset):
         transform: Any = None,
         width: int = 90,
         height: int = 58,
-        length: int = 3,
+        length: int = 4,
     ) -> None:
         self.root = pathlib.Path(root)
         self.transform = transform or CaptchaTransform(width=width, height=height, train=False)
@@ -56,8 +72,7 @@ class CaptchaDataset(Dataset):
         path = pathlib.Path(relative)
         if not path.is_absolute():
             path = self.root / path
-        with Image.open(path) as image:
-            sample = self.transform(image.convert("RGB"))
+        sample = self.transform(load_captcha_image(path))
         target = torch.tensor([int(char) for char in label], dtype=torch.long)
         return sample, target
 
