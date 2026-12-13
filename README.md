@@ -95,19 +95,46 @@ docs/               method, ethics, results, reproduction
 
 ## Results
 
-Placeholder table to be filled by experiments (real test set is authoritative):
+300 real captchas were labelled by hand (210 train / 45 val / **45 test**, fixed seed). The real test
+split is never used for training. Numbers below are on that real test set (n=45; see caveat).
 
-| Model / data | Whole-string | Per-digit | Notes |
+| Model / data | Whole-string | Per-digit (pos 1–4) | Notes |
 |---|---|---|---|
-| Vision OCR (iOS built-in) | TBD | TBD | baseline, no training |
-| CNN, synthetic only | TBD | TBD | pre-training |
-| CNN, synthetic + real fine-tune | TBD | TBD | target model |
+| iOS Vision OCR | TBD | TBD | baseline, to be measured on device |
+| CNN, synthetic only (8 epochs) | 0.0% (0/45) | 13% / 44% / 44% / 62% | synthetic→real domain gap |
+| CNN, synthetic→real fine-tune | 6.7% (3/45) | 56% / 56% / 64% / 69% | not enough real signal |
+| **CNN, real only (80 epochs)** | **66.7% (30/45)** | **91% / 93% / 84% / 91%** | target model |
+
+The single most useful lesson is the gap between synthetic data and real averaged frames: synthetic
+pre-training alone reaches 0% on real data, while real-only training reaches 66.7%. With only 300
+samples (45 test), confidence intervals are wide; collecting 1–2k more labels is the next accuracy
+lever. One mislabelled sample was found during model review (`captcha_00113`: 7202 → 7207) and fixed.
+
+### Figures
+
+**The captcha is animated** — averaging all GIF frames is what reveals the four digits:
+
+![Frame averaging](docs/figures/frame_averaging.png)
+
+**Data and architecture**
+
+![Dataset examples](docs/figures/dataset_examples.png)
+![Architecture](docs/figures/architecture.png)
+
+**Training and error analysis**
+
+![Training curves](docs/figures/training_curves.png)
+![Confusion matrices](docs/figures/confusion_matrices.png)
+![Error examples](docs/figures/error_examples.png)
+
+Synthetic vs real samples: [real_vs_synthetic.png](docs/figures/real_vs_synthetic.png).
 
 ## Status / roadmap
 
 - [x] repository skeleton, data tooling, training/eval pipeline, CI
-- [ ] collect ~1k real samples, label ~300 (human-in-the-loop)
-- [ ] train and tune; fill results (incl. ablations)
+- [x] collect 300 real samples + human labelling (one mislabel found and fixed)
+- [x] frame-averaging preprocessing, real-only training, real-test evaluation + figures
+- [ ] collect 1–2k more labels to tighten confidence intervals and improve accuracy
 - [ ] Core ML export + iPhone latency/size benchmark
 - [ ] integrate as fallback in the [`homework-reminder`](https://github.com/Fang-creater/homework-reminder) iOS app
 

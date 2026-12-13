@@ -55,11 +55,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/default.yaml")
     parser.add_argument("--limit", type=int, default=0, help="debug: limit training samples")
+    parser.add_argument("--init", default=None, help="optional checkpoint to initialise weights from")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
     seed_everything(cfg.seed)
     device = pick_device(cfg.training.device)
+    threads = getattr(cfg.training, "threads", 0)
+    if threads:
+        torch.set_num_threads(int(threads))
     digits = getattr(cfg.model, "digits", 4)
 
     train_dataset = CaptchaDataset(
@@ -93,6 +97,10 @@ def main() -> None:
     )
 
     model = CaptchaCNN(width=cfg.model.width, dropout=cfg.model.dropout, digits=digits).to(device)
+    if args.init:
+        initial = torch.load(args.init, map_location="cpu")
+        model.load_state_dict(initial["model_state"])
+        print(f"initialised from {args.init}")
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=cfg.training.lr, weight_decay=cfg.training.weight_decay

@@ -1,0 +1,27 @@
+seed: 42
+data:
+  width: 90
+  height: 58
+  train_csv: data/processed/synthetic_train.csv
+  val_csv: data/processed/synthetic_val.csv
+  test_csv: data/processed/real_test.csv
+model:
+  digits: 4
+  width: 64
+  dropout: 0.1
+training:
+  epochs: 1
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 0
+  device: cpu
+augmentation:
+  rotation: 8
+  translate: 0.05
+  scale_min: 0.9
+  scale_max: 1.1
+  color_jitter: 0.3
+output:
+  run_dir: runs/bench
+  checkpoint: runs/bench/best.pt
