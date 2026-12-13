@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Minimal Tkinter labelling tool for 3-digit captchas (no extra dependencies).
+"""Minimal Tkinter labelling tool for 4-digit captchas (no extra dependencies).
 
     python scripts/label_tool.py --data data/raw_real --labels data/labels.csv
 
-Flow: shows one unlabelled image, type three digits, press Enter / 保存 → appended to CSV.
-Resumable: images already in the CSV are skipped. Keyboard: Enter = save, Esc = skip.
+The HUSTPass captcha is an animated GIF: frames show the digits scrolling, so the tool
+averages all frames first (same preprocessing as training). Type the four digits, press
+Enter / 保存 → appended to CSV. Resumable: images already in the CSV are skipped.
+Keyboard: Enter = save, Esc = skip.
 """
 
 from __future__ import annotations
@@ -16,6 +18,8 @@ import tkinter as tk
 from tkinter import messagebox
 
 from PIL import Image, ImageTk
+
+from captcha.data import load_captcha_image
 
 IMAGE_SUFFIXES = {".gif", ".png", ".jpg", ".jpeg", ".bmp"}
 
@@ -50,8 +54,8 @@ class Labeller:
         self.index = 0
         self.photo: ImageTk.PhotoImage | None = None
 
-        root.title("3-digit captcha labelling")
-        root.geometry("520x360")
+        root.title("4-digit captcha labelling")
+        root.geometry("560x400")
         root.configure(padx=16, pady=12)
 
         self.image_label = tk.Label(root, bg="#f2f2f7")
@@ -79,9 +83,9 @@ class Labeller:
             self.image_label.configure(image="")
             return
         path = self.images[self.index]
-        with Image.open(path) as image:
-            image = image.convert("RGB").resize((image.width * 4, image.height * 4), Image.NEAREST)
-            self.photo = ImageTk.PhotoImage(image)
+        image = load_captcha_image(path)
+        image = image.resize((image.width * 4, image.height * 4), Image.NEAREST)
+        self.photo = ImageTk.PhotoImage(image)
         self.image_label.configure(image=self.photo)
         self.info.set(f"{self.index + 1} / {len(self.images)} · {path.name}")
         self.entry.delete(0, "end")
@@ -91,8 +95,8 @@ class Labeller:
         if self.index >= len(self.images):
             return
         value = self.entry.get().strip()
-        if len(value) != 3 or not value.isdigit():
-            messagebox.showwarning("需要 3 位数字", "请输入图片里的 3 位数字（不确定就点跳过）")
+        if len(value) != 4 or not value.isdigit():
+            messagebox.showwarning("需要 4 位数字", "请输入图片里的 4 位数字（不确定就点跳过）")
             return
         append_label(self.labels_path, self.images[self.index].name, value)
         self.index += 1

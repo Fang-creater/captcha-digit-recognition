@@ -1,6 +1,6 @@
 # Ethics and scope
 
-This repository is a **personal research / engineering project** about recognising the 3-digit captcha
+This repository is a **personal research / engineering project** about recognising the 4-digit captcha
 of my own university's login page, so that my own homework-reminder app can re-login automatically
 without me typing the code every time.
 

@@ -3,8 +3,8 @@
 
     python scripts/make_synthetic.py --count 20000 --out data/synthetic
 
-Design: white background, three coloured digits with random fonts/sizes/offsets/rotations,
-occasional overlap, a few noise lines and dots. This approximates the target style but is
+Design: white background, four coloured digits with random fonts/sizes/offsets/rotations,
+occasional overlap, a few noise lines and dots (approximating the averaged GIF frames).
 NOT a substitute for real data — always report real-test accuracy separately.
 """
 
@@ -69,14 +69,14 @@ def render_digit(digit: str, font, color: tuple[int, int, int]) -> Image.Image:
 
 def make_image(fonts: list, width: int, height: int) -> tuple[Image.Image, str]:
     image = Image.new("RGB", (width, height), (255, 255, 255))
-    digits = [str(random.randint(0, 9)) for _ in range(3)]
-    x = random.randint(10, max(11, width // 6))
+    digits = [str(random.randint(0, 9)) for _ in range(4)]
+    x = random.randint(6, max(7, width // 8))
 
     for digit in digits:
         glyph = render_digit(digit, random.choice(fonts), random_color())
         y = random.randint(8, 14)
         image.paste(glyph, (x, y), glyph)
-        x += random.randint(20, max(21, width // 4))
+        x += random.randint(15, max(16, width // 5))
 
     # decoy tiny digit (like the small superscript noise in the real captcha)
     if random.random() < 0.5:

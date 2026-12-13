@@ -23,7 +23,7 @@ python scripts/collect_captchas.py --count 200 --out data/raw_real
 python scripts/label_tool.py --data data/raw_real --labels data/labels.csv
 ```
 
-Run the Tkinter window, type three digits per image, press Enter to save. Resumable at any time.
+Run the Tkinter window, type four digits per image (frames are averaged), press Enter to save. Resumable at any time.
 For best results label at least ~300 images; 800–1500 gives tighter confidence intervals.
 
 ## 3. Synthetic pre-training data

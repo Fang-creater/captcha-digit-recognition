@@ -1,4 +1,4 @@
-"""Train a fixed-length digit captcha CNN (3 digits for HUSTPass).
+"""Train a fixed-length digit captcha CNN (4 digits for HUSTPass).
 
 Example:
     python -m captcha.train --config configs/default.yaml
@@ -60,7 +60,7 @@ def main() -> None:
     cfg = load_config(args.config)
     seed_everything(cfg.seed)
     device = pick_device(cfg.training.device)
-    digits = getattr(cfg.model, "digits", 3)
+    digits = getattr(cfg.model, "digits", 4)
 
     train_dataset = CaptchaDataset(
         cfg.data.train_csv,

@@ -1,4 +1,4 @@
-"""A small CNN with fixed-length digit heads (target captcha is 3 digits)."""
+"""A small CNN with fixed-length digit heads (HUSTPass captcha is 4 digits)."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def conv_block(in_channels: int, out_channels: int) -> nn.Sequential:
 class CaptchaCNN(nn.Module):
     """Shared convolutional trunk + N independent 10-way classification heads."""
 
-    def __init__(self, width: int = 64, dropout: float = 0.1, digits: int = 3) -> None:
+    def __init__(self, width: int = 64, dropout: float = 0.1, digits: int = 4) -> None:
         super().__init__()
         self.digits = digits
         self.features = nn.Sequential(
