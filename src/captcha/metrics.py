@@ -6,7 +6,7 @@ import torch
 
 
 def decode(logits: torch.Tensor) -> torch.Tensor:
-    """[B, 4, 10] -> [B, 4] predicted digits."""
+    """[B, N, 10] -> [B, N] predicted digits."""
     return logits.argmax(dim=2)
 
 
@@ -24,7 +24,7 @@ def per_digit_accuracy(logits: torch.Tensor, targets: torch.Tensor) -> list[floa
 def confusion_matrices(logits: torch.Tensor, targets: torch.Tensor) -> list[list[list[int]]]:
     predictions = decode(logits)
     matrices = []
-    for position in range(4):
+    for position in range(logits.size(1)):
         matrix = [[0] * 10 for _ in range(10)]
         for predicted, actual in zip(predictions[:, position].tolist(), targets[:, position].tolist()):
             matrix[actual][predicted] += 1

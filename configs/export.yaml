@@ -9,6 +9,7 @@ data:
   test_csv: data/processed/test.csv
 
 model:
+  digits: 3
   width: 48
   dropout: 0.05
 

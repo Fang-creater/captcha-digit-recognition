@@ -27,7 +27,7 @@ def read_rows(path: pathlib.Path, source: str) -> list[dict]:
         for row in csv.DictReader(handle):
             image = (row.get("path") or row.get("image") or "").strip()
             label = (row.get("label") or "").strip()
-            if not image or len(label) != 4 or not label.isdigit():
+            if not image or len(label) != 3 or not label.isdigit():
                 continue
             rows.append({"path": image, "label": label, "source": source})
     print(f"  {source}: {len(rows)} labelled samples from {path}")

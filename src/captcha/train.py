@@ -1,4 +1,4 @@
-"""Train a 4-digit captcha CNN.
+"""Train a fixed-length digit captcha CNN (3 digits for HUSTPass).
 
 Example:
     python -m captcha.train --config configs/default.yaml
@@ -60,18 +60,21 @@ def main() -> None:
     cfg = load_config(args.config)
     seed_everything(cfg.seed)
     device = pick_device(cfg.training.device)
+    digits = getattr(cfg.model, "digits", 3)
 
     train_dataset = CaptchaDataset(
         cfg.data.train_csv,
         transform=build_transforms(cfg, train=True),
         width=cfg.data.width,
         height=cfg.data.height,
+        length=digits,
     )
     val_dataset = CaptchaDataset(
         cfg.data.val_csv,
         transform=build_transforms(cfg, train=False),
         width=cfg.data.width,
         height=cfg.data.height,
+        length=digits,
     )
     if args.limit:
         train_dataset.rows = train_dataset.rows[: args.limit]
@@ -89,7 +92,7 @@ def main() -> None:
         num_workers=cfg.training.num_workers,
     )
 
-    model = CaptchaCNN(width=cfg.model.width, dropout=cfg.model.dropout).to(device)
+    model = CaptchaCNN(width=cfg.model.width, dropout=cfg.model.dropout, digits=digits).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=cfg.training.lr, weight_decay=cfg.training.weight_decay
@@ -113,7 +116,7 @@ def main() -> None:
             images = images.to(device)
             targets = targets.to(device)
             logits = model(images)
-            loss = sum(criterion(logits[:, position], targets[:, position]) for position in range(4))
+            loss = sum(criterion(logits[:, position], targets[:, position]) for position in range(digits))
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
@@ -144,6 +147,7 @@ def main() -> None:
                     "config": cfg.__dict__,
                     "width": cfg.model.width,
                     "dropout": cfg.model.dropout,
+                    "digits": digits,
                     "metrics": record,
                 },
                 checkpoint,

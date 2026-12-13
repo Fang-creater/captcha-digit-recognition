@@ -2,13 +2,13 @@
 
 ## Problem
 
-Target: HUSTPass captcha, 90x58 GIF, white background, four coloured digits, mild noise/rotation and a
+Target: HUSTPass captcha, 90x58 GIF, white background, three coloured digits, mild noise/rotation and a
 small decoy glyph. Fixed length = 4, alphabet = 0-9. Success metric = whole-string accuracy; per-digit
 accuracy and confusion matrices are reported for diagnosis.
 
 ## Why a 4-head classifier instead of CTC/detection
 
-The length is always 4 and characters are separated in space. Four independent 10-way heads on a shared
+The length is always 3 and characters are separated in space. Three independent 10-way heads on a shared
 trunk avoid a segmentation step and keep the model tiny, while still allowing per-position errors to be
 measured cleanly. CTC is listed as a possible extension but is unnecessary for this target.
 
@@ -38,7 +38,7 @@ flatten → linear(256) → ReLU → dropout
 4 independent linear heads (256→10)  => logits [B,4,10]
 ```
 
-Loss: sum of four cross-entropy losses (one per position). Optimiser: AdamW, cosine LR schedule.
+Loss: sum of three cross-entropy losses (one per position). Optimiser: AdamW, cosine LR schedule.
 Checkpoint selection: best validation whole-string accuracy. All randomness seeded.
 
 ## Augmentation
@@ -58,7 +58,7 @@ deliberately mild: captcha glyphs are already distorted, and over-augmentation c
 
 1. `python -m captcha.export_onnx` writes `runs/model.onnx`.
 2. `deploy/coreml/convert.py` (macOS, coremltools) converts a traced checkpoint to an mlpackage:
-   input `image` 1×3×58×90 RGB, output `digits_logits` 1×4×10.
+   input `image` 1×3×58×90 RGB, output `digits_logits` 1×3×10.
 3. iOS: run the model when the system OCR (Vision) is not confident; take argmax per head. Measure
    on-device latency and model size and report them in `docs/results.md`.
 

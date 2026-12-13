@@ -1,4 +1,4 @@
-"""Dataset and PIL-based transforms for 4-digit captchas.
+"""Dataset and PIL-based transforms for fixed-length digit captchas (3 digits).
 
 Transforms are implemented with Pillow + NumPy (no torchvision dependency), which keeps the
 project installable in slim environments and makes augmentation easy to reason about.
@@ -18,7 +18,7 @@ from torch.utils.data import Dataset
 
 
 class CaptchaDataset(Dataset):
-    """Reads a CSV with columns `path,label` (label is a 4-digit string)."""
+    """Reads a CSV with columns `path,label` (label is a fixed-length digit string)."""
 
     def __init__(
         self,
@@ -27,9 +27,11 @@ class CaptchaDataset(Dataset):
         transform: Any = None,
         width: int = 90,
         height: int = 58,
+        length: int = 3,
     ) -> None:
         self.root = pathlib.Path(root)
         self.transform = transform or CaptchaTransform(width=width, height=height, train=False)
+        self.length = length
         self.rows: list[tuple[str, str]] = []
 
         with open(csv_path, "r", encoding="utf-8", newline="") as handle:
@@ -39,7 +41,7 @@ class CaptchaDataset(Dataset):
                 label = (row.get("label") or "").strip()
                 if not path or not label:
                     continue
-                if len(label) != 4 or not label.isdigit():
+                if len(label) != self.length or not label.isdigit():
                     raise ValueError(f"bad label {label!r} in {csv_path}")
                 self.rows.append((path, label))
 

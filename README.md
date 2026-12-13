@@ -1,7 +1,7 @@
-# 4-digit CAPTCHA recognition (HUSTPass-style)
+# 3-digit CAPTCHA recognition (HUSTPass-style)
 
-An end-to-end, reproducible pipeline for recognising **4-digit captchas** of the kind used by HUST's
-Unified Identity (HUSTPass): white background, four coloured digits, light noise. It covers data
+An end-to-end, reproducible pipeline for recognising **3-digit captchas** of the kind used by HUST's
+Unified Identity (HUSTPass): white background, three coloured digits, light noise. It covers data
 collection, semi-automatic labelling, synthetic pre-training, CNN training, honest evaluation on
 **real held-out captchas**, and deployment to Core ML for iOS.
 
@@ -38,7 +38,7 @@ flowchart LR
 - **Data layer**: real images are collected from the public captcha endpoint; a Tkinter tool asks a
   human for 4 digits per image. Synthetic images are rendered from local fonts with random colour,
   rotation, noise and overlap. `split_dataset.py` produces deterministic train/val/test CSVs.
-- **Model**: a small CNN with a shared trunk and **four independent 10-way heads** (one per digit).
+- **Model**: a small CNN with a shared trunk and **three independent 10-way heads** (one per digit).
   This avoids segmentation and matches the fixed length of the target captcha.
 - **Training**: CrossEntropy per digit, AdamW, cosine schedule, light augmentation; metrics include
   whole-string accuracy, per-digit accuracy and confusion counts.

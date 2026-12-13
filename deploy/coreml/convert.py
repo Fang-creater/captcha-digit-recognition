@@ -36,7 +36,8 @@ def main() -> None:
         ) from error
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu")
-    model = CaptchaCNN(width=checkpoint["width"], dropout=checkpoint["dropout"])
+    digits = checkpoint.get("digits", 3)
+    model = CaptchaCNN(width=checkpoint["width"], dropout=checkpoint["dropout"], digits=digits)
     model.load_state_dict(checkpoint["model_state"])
     model.eval()
 
@@ -56,7 +57,7 @@ def main() -> None:
         convert_to="mlprogram",
         minimum_deployment_target=ct.target.iOS16,
     )
-    mlmodel.short_description = "4-digit captcha recogniser (four 10-way heads)"
+    mlmodel.short_description = "3-digit captcha recogniser (three 10-way heads)"
     mlmodel.author = "Fang-creater"
     mlmodel.license = "MIT"
 

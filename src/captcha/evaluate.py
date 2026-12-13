@@ -31,9 +31,11 @@ def main() -> None:
     device = pick_device(cfg.training.device)
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu")
+    digits = checkpoint.get("digits", 3)
     model = CaptchaCNN(
         width=checkpoint.get("width", cfg.model.width),
         dropout=checkpoint.get("dropout", cfg.model.dropout),
+        digits=digits,
     )
     model.load_state_dict(checkpoint["model_state"])
     model.to(device)
@@ -44,6 +46,7 @@ def main() -> None:
         transform=build_transforms(cfg, train=False),
         width=cfg.data.width,
         height=cfg.data.height,
+        length=digits,
     )
     loader = DataLoader(test_dataset, batch_size=64, shuffle=False, num_workers=0)
 

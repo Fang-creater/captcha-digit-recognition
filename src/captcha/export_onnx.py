@@ -21,7 +21,8 @@ def main() -> None:
     args = parser.parse_args()
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu")
-    model = CaptchaCNN(width=checkpoint["width"], dropout=checkpoint["dropout"])
+    digits = checkpoint.get("digits", 3)
+    model = CaptchaCNN(width=checkpoint["width"], dropout=checkpoint["dropout"], digits=digits)
     model.load_state_dict(checkpoint["model_state"])
     model.eval()
 
