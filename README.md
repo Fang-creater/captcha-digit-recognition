@@ -77,8 +77,10 @@ python -m captcha.evaluate --config configs/default.yaml --checkpoint runs/best.
 ## PyCharm / VSCode interpreter
 
 PyCharm 2024.3 does not support Python 3.14 yet, so the local `.venv` is created with **Python 3.12**
-(`.venv\Scripts\python.exe`); use that interpreter in the IDE. In PyCharm, if diagnostics look stale
-after switching interpreters, use *File → Invalidate Caches / Restart*.
+(`.venv\Scripts\python.exe`); use that interpreter in the IDE. For reliable PyCharm indexing, the local
+environment pins **torch 2.5.1+cpu, numpy 2.1.3, Pillow 11.0.0** — newer releases use lazy module
+attributes that PyCharm 2024.3 cannot resolve (the code itself supports newer versions). In PyCharm, if
+diagnostics look stale after switching interpreters, use *File → Invalidate Caches / Restart*.
 
 ## Repository map
 

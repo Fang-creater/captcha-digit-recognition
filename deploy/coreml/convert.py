@@ -27,7 +27,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        # noinspection PyUnresolvedReferences
+        # noinspection PyUnresolvedReferences,PyPackageRequirements
         import coremltools as ct  # type: ignore[reportMissingImports]  # macOS-only dependency
     except ImportError as error:  # pragma: no cover - macOS-only dependency
         raise SystemExit(
