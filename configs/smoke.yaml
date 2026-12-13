@@ -1,0 +1,32 @@
+# Tiny config used by CI: one epoch on a few synthetic images.
+seed: 7
+
+data:
+  width: 90
+  height: 58
+  train_csv: data/processed/train.csv
+  val_csv: data/processed/val.csv
+  test_csv: data/processed/test.csv
+
+model:
+  width: 32
+  dropout: 0.05
+
+training:
+  epochs: 1
+  batch_size: 32
+  lr: 0.002
+  weight_decay: 0.0001
+  num_workers: 0
+  device: cpu
+
+augmentation:
+  rotation: 6
+  translate: 0.04
+  scale_min: 0.92
+  scale_max: 1.08
+  color_jitter: 0.2
+
+output:
+  run_dir: runs/smoke
+  checkpoint: runs/smoke/best.pt
