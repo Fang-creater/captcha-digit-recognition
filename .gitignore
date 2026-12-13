@@ -36,3 +36,9 @@ dist/
 .venv*/
 .security/
 
+
+# local tooling / editor caches
+.ruff_cache/
+.codeartsdoer/
+tools/
+
