@@ -1,4 +1,4 @@
-﻿# 4-digit CAPTCHA recognition (HUSTPass-style)
+# 4-digit CAPTCHA recognition (HUSTPass-style)
 
 An end-to-end, reproducible pipeline for recognising **4-digit captchas** of the kind used by HUST's
 Unified Identity (HUSTPass): white background, four coloured digits, light noise. It covers data
@@ -76,11 +76,9 @@ python -m captcha.evaluate --config configs/default.yaml --checkpoint runs/best.
 
 ## PyCharm / VSCode interpreter
 
-PyCharm 2024.3 is used on Windows; its generated Python stubs break with **Python 3.12 + torch
-(functorch._C)**, leaving empty torch stubs and unresolved references. Therefore the local `.venv`
-is created with **Python 3.11.9** and pins **torch 2.5.1+cpu, numpy 1.26.4, Pillow 10.4.0**.
-After changing the interpreter, run `scripts/fix_pycharm.bat` (with PyCharm closed) to clear the old
-stub cache, then reopen PyCharm and select `.venv\Scripts\python.exe`. The code itself supports
+PyCharm **2025.3** is installed at `D:\python\PyCharmCE2025.3`. The local `.venv` uses
+**Python 3.11.9** (torch 2.5.1+cpu, numpy 1.26.4, Pillow 10.4.0), which PyCharm indexes normally.
+When opening the project, choose `.venv\Scripts\python.exe` if prompted. The code itself supports
 Python 3.10+ and newer package versions; only the local IDE environment is pinned.
 
 ## Repository map
