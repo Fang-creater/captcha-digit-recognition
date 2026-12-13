@@ -21,6 +21,8 @@ __pycache__/
 # editors / OS
 .idea/
 .vscode/
+!.vscode/
+!.vscode/settings.json
 .DS_Store
 Thumbs.db
 
@@ -28,4 +30,9 @@ Thumbs.db
 *.egg-info/
 build/
 dist/
+
+
+# local backups / agent sandbox
+.venv*/
+.security/
 

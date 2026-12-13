@@ -53,7 +53,10 @@ def random_color() -> tuple[int, int, int]:
         (120, 60, 160), (170, 100, 0), (0, 120, 140),
     ]
     base = random.choice(palette)
-    return tuple(min(255, max(0, channel + random.randint(-20, 20))) for channel in base)
+    red, green, blue = (
+        min(255, max(0, channel + random.randint(-20, 20))) for channel in base
+    )
+    return int(red), int(green), int(blue)
 
 
 def render_digit(digit: str, font, color: tuple[int, int, int]) -> Image.Image:

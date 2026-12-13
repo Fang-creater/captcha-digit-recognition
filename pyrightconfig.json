@@ -1,0 +1,16 @@
+{
+  "extraPaths": [
+    "src"
+  ],
+  "exclude": [
+    "data",
+    "runs",
+    ".venv",
+    ".venv314_backup",
+    ".pytest_cache",
+    ".security"
+  ],
+  "ignore": [
+    "deploy/coreml/convert.py"
+  ]
+}

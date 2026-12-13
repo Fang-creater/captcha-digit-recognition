@@ -4,6 +4,8 @@
 
 Requires `coremltools`, which only supports macOS/Linux. On Windows this script should be run
 through the "Export Core ML" GitHub Actions workflow instead.
+
+`coremltools` is macOS-only for this project's conversion workflow and is not installed on Windows.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ def main() -> None:
 
     try:
         # noinspection PyUnresolvedReferences
-        import coremltools as ct
+        import coremltools as ct  # type: ignore[reportMissingImports]  # macOS-only dependency
     except ImportError as error:  # pragma: no cover - macOS-only dependency
         raise SystemExit(
             "coremltools is required and only supports macOS/Linux; "

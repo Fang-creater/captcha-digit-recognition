@@ -35,7 +35,7 @@ flowchart LR
   I --> M[results table, confusion matrix]
 ```
 
-- **Data layer**: real images are collected from the public captcha endpoint; a Gradio tool asks a
+- **Data layer**: real images are collected from the public captcha endpoint; a Tkinter tool asks a
   human for 4 digits per image. Synthetic images are rendered from local fonts with random colour,
   rotation, noise and overlap. `split_dataset.py` produces deterministic train/val/test CSVs.
 - **Model**: a small CNN with a shared trunk and **four independent 10-way heads** (one per digit).
@@ -78,7 +78,7 @@ python -m captcha.evaluate --config configs/default.yaml --checkpoint runs/best.
 
 ```
 src/captcha/        dataset, model, train, evaluate, metrics, ONNX export
-scripts/            collect, label (Gradio), synthetic data, deterministic split
+scripts/            collect, label (Tkinter), synthetic data, deterministic split
 configs/            YAML configs (paths, model, training, augmentation)
 tests/              unit tests for data/model/metrics
 deploy/coreml/      Core ML conversion script (runs on macOS)
@@ -106,4 +106,4 @@ Placeholder table to be filled by experiments (real test set is authoritative):
 
 ## Tech stack
 
-Python 3.10+, PyTorch, torchvision, Pillow, NumPy, Gradio, coremltools (macOS CI), GitHub Actions.
+Python 3.10+, PyTorch, Pillow, NumPy, PyYAML, GitHub Actions; coremltools is used by the macOS export workflow.
