@@ -11,12 +11,12 @@ def test_dataset_reads_csv_and_image(tmp_path: pathlib.Path):
     image.save(image_path)
 
     csv_path = tmp_path / "labels.csv"
-    csv_path.write_text("path,label\nsample.png,8610\n", encoding="utf-8")
+    csv_path.write_text("path,label\nsample.png,861\n", encoding="utf-8")
 
     dataset = CaptchaDataset(csv_path, root=tmp_path, width=90, height=58)
     sample, target = dataset[0]
     assert sample.shape == (3, 58, 90)
-    assert target.tolist() == [8, 6, 1, 0]
+    assert target.tolist() == [8, 6, 1]
 
 
 def test_dataset_rejects_bad_label(tmp_path: pathlib.Path):

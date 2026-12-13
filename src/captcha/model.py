@@ -1,4 +1,4 @@
-"""A small CNN with four digit heads (fixed-length 4-digit captchas)."""
+"""A small CNN with fixed-length digit heads (target captcha is 3 digits)."""
 
 from __future__ import annotations
 
@@ -19,10 +19,11 @@ def conv_block(in_channels: int, out_channels: int) -> nn.Sequential:
 
 
 class CaptchaCNN(nn.Module):
-    """Shared convolutional trunk + 4 independent 10-way classification heads."""
+    """Shared convolutional trunk + N independent 10-way classification heads."""
 
-    def __init__(self, width: int = 64, dropout: float = 0.1) -> None:
+    def __init__(self, width: int = 64, dropout: float = 0.1, digits: int = 3) -> None:
         super().__init__()
+        self.digits = digits
         self.features = nn.Sequential(
             conv_block(3, width // 2),
             conv_block(width // 2, width),
@@ -36,10 +37,10 @@ class CaptchaCNN(nn.Module):
             nn.ReLU(inplace=True),
             nn.Dropout(dropout),
         )
-        self.heads = nn.ModuleList([nn.Linear(256, 10) for _ in range(4)])
+        self.heads = nn.ModuleList([nn.Linear(256, 10) for _ in range(digits)])
 
     def forward(self, images: torch.Tensor) -> torch.Tensor:
         features = self.pool(self.features(images))
         features = self.shared(features)
-        logits = torch.stack([head(features) for head in self.heads], dim=1)  # [B, 4, 10]
+        logits = torch.stack([head(features) for head in self.heads], dim=1)  # [B, N, 10]
         return logits

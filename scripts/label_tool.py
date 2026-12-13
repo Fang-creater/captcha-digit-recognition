@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Minimal Tkinter labelling tool for 4-digit captchas (no extra dependencies).
+"""Minimal Tkinter labelling tool for 3-digit captchas (no extra dependencies).
 
     python scripts/label_tool.py --data data/raw_real --labels data/labels.csv
 
-Flow: shows one unlabelled image, type four digits, press Enter / 保存 → appended to CSV.
+Flow: shows one unlabelled image, type three digits, press Enter / 保存 → appended to CSV.
 Resumable: images already in the CSV are skipped. Keyboard: Enter = save, Esc = skip.
 """
 
@@ -50,7 +50,7 @@ class Labeller:
         self.index = 0
         self.photo: ImageTk.PhotoImage | None = None
 
-        root.title("4-digit captcha labelling")
+        root.title("3-digit captcha labelling")
         root.geometry("520x360")
         root.configure(padx=16, pady=12)
 
@@ -91,8 +91,8 @@ class Labeller:
         if self.index >= len(self.images):
             return
         value = self.entry.get().strip()
-        if len(value) != 4 or not value.isdigit():
-            messagebox.showwarning("需要 4 位数字", "请输入图片里的 4 位数字（不确定就点跳过）")
+        if len(value) != 3 or not value.isdigit():
+            messagebox.showwarning("需要 3 位数字", "请输入图片里的 3 位数字（不确定就点跳过）")
             return
         append_label(self.labels_path, self.images[self.index].name, value)
         self.index += 1
