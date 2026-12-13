@@ -2,8 +2,8 @@
 
     python deploy/coreml/convert.py --checkpoint runs/export/best.pt --output runs/export/model.mlpackage
 
-Output: an mlpackage whose input is a 1x3x58x90 RGB image and whose output is 1x4x10 digit logits.
-The iOS app can take argmax over the last axis for the four digits.
+Requires `coremltools`, which only supports macOS/Linux. On Windows this script should be run
+through the "Export Core ML" GitHub Actions workflow instead.
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import pathlib
 
-import coremltools as ct
 import torch
 
 from captcha.model import CaptchaCNN
@@ -24,6 +23,15 @@ def main() -> None:
     parser.add_argument("--height", type=int, default=58)
     parser.add_argument("--width", type=int, default=90)
     args = parser.parse_args()
+
+    try:
+        # noinspection PyUnresolvedReferences
+        import coremltools as ct
+    except ImportError as error:  # pragma: no cover - macOS-only dependency
+        raise SystemExit(
+            "coremltools is required and only supports macOS/Linux; "
+            "run the 'Export Core ML' GitHub Actions workflow instead."
+        ) from error
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu")
     model = CaptchaCNN(width=checkpoint["width"], dropout=checkpoint["dropout"])
