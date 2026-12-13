@@ -74,6 +74,13 @@ python -m captcha.train --config configs/default.yaml
 python -m captcha.evaluate --config configs/default.yaml --checkpoint runs/best.pt
 ```
 
+## PyCharm / VSCode interpreter
+
+PyCharm 2024.3 does not support Python 3.14 yet, so the local `.venv` is created with **Python 3.12**
+(`.venv\Scripts\python.exe`); use that interpreter in the IDE. The old 3.14 environment is kept as
+`.venv314_backup` only for reference and is git-ignored. In PyCharm, if diagnostics look stale after
+switching interpreters, use *File → Invalidate Caches / Restart*.
+
 ## Repository map
 
 ```
