@@ -53,6 +53,10 @@ flowchart LR
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
+# PyCharm: open the repository root (not its parent), select the interpreter that has torch,
+# and right-click src -> Mark Directory as -> Sources Root if `import captcha` shows red.
+# coremltools is macOS-only and intentionally not installed on Windows.
+
 # 1) collect captures (images only, no account data)
 python scripts/collect_captchas.py --count 200 --out data/raw_real
 

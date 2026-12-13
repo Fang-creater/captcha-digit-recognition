@@ -1,8 +1,7 @@
-# Runtime deps for experiments (see pyproject.toml for packaging).
+﻿# Runtime deps for experiments (see pyproject.toml for packaging).
 torch>=2.2
 numpy>=1.26
 pillow>=10.0
 pyyaml>=6.0
 tqdm>=4.66
-gradio>=4.0
 pytest>=8.0
