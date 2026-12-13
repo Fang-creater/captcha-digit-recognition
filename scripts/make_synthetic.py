@@ -40,7 +40,7 @@ def load_fonts() -> list:
         for size in (22, 25, 28, 31):
             try:
                 fonts.append(ImageFont.truetype(str(path), size))
-            except Exception:  # noqa: BLE001
+            except OSError:
                 continue
     if not fonts:
         fonts = [ImageFont.load_default() for _ in range(4)]
