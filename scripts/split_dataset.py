@@ -77,9 +77,9 @@ def main() -> None:
     for name, rows in (("train", train_rows), ("val", val_rows), ("test", test_rows)):
         path = out / f"{name}.csv"
         with open(path, "w", encoding="utf-8", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=["path", "label", "source"])
-            writer.writeheader()
-            writer.writerows(rows)
+            writer = csv.writer(handle)
+            writer.writerow(["path", "label", "source"])
+            writer.writerows([[row["path"], row["label"], row["source"]] for row in rows])
         real_n = sum(1 for row in rows if row["source"] == "real")
         syn_n = len(rows) - real_n
         print(f"  {name}: {len(rows)} rows (real={real_n}, synthetic={syn_n}) -> {path}")
