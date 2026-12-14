@@ -134,6 +134,7 @@ class Labeller:
             self.prediction.set(f"模型预测：{prediction}   (置信度 {confidence:.0%})")
             if len(prediction) == 4 and prediction.isdigit():
                 self.entry.insert(0, prediction)
+                self.entry.selection_range(0, "end")
 
         self.entry.focus_set()
 
