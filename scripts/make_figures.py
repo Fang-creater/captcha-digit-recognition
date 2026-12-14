@@ -75,10 +75,11 @@ def figure_frame_averaging(image_name: str, label: str, out: pathlib.Path) -> No
 
 def figure_training(out: pathlib.Path) -> None:
     series = []
-    for name in ("pretrain", "finetune", "realonly", "real1500", "real1500_qa", "final"):
+    labels = {"realonly": "300 labels", "real1500": "1500 labels"}
+    for name in ("realonly", "real1500"):
         path = pathlib.Path("runs") / name / "metrics.json"
         if path.exists():
-            series.append((name, json.loads(path.read_text(encoding="utf-8"))))
+            series.append((labels[name], json.loads(path.read_text(encoding="utf-8"))))
     if not series:
         return
 
