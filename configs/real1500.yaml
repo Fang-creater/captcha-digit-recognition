@@ -1,0 +1,34 @@
+# Real-data model on the 1500-sample labelled set (1050 train / 225 val / 225 test).
+seed: 45
+
+data:
+  width: 90
+  height: 58
+  train_csv: data/processed/real_train.csv
+  val_csv: data/processed/real_val.csv
+  test_csv: data/processed/real_test.csv
+
+model:
+  digits: 4
+  width: 64
+  dropout: 0.1
+
+training:
+  epochs: 60
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 0
+  device: cpu
+  threads: 4
+
+augmentation:
+  rotation: 10
+  translate: 0.06
+  scale_min: 0.88
+  scale_max: 1.12
+  color_jitter: 0.35
+
+output:
+  run_dir: runs/real1500
+  checkpoint: runs/real1500/best.pt

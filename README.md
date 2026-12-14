@@ -97,20 +97,27 @@ docs/               method, ethics, results, reproduction
 
 ## Results
 
-300 real captchas were labelled by hand (210 train / 45 val / **45 test**, fixed seed). The real test
-split is never used for training. Numbers below are on that real test set (n=45; see caveat).
+Two hand-labelled real sets: **300** samples (210 train / 45 val / 45 test) and **1500** samples
+(1050 / 225 / 225, fixed seed). The real test split is never used for training.
 
-| Model / data | Whole-string | Per-digit (pos 1–4) | Notes |
+| Model / data | Whole-string | Per-digit (pos 1–4) | Test set |
 |---|---|---|---|
-| iOS Vision OCR | TBD | TBD | baseline, to be measured on device |
-| CNN, synthetic only (8 epochs) | 0.0% (0/45) | 13% / 44% / 44% / 62% | synthetic→real domain gap |
-| CNN, synthetic→real fine-tune | 6.7% (3/45) | 56% / 56% / 64% / 69% | not enough real signal |
-| **CNN, real only (80 epochs)** | **66.7% (30/45)** | **91% / 93% / 84% / 91%** | target model |
+| iOS Vision OCR | TBD | TBD | real, to measure on device |
+| CNN, synthetic only (300-set) | 0.0% (0/45) | 13% / 44% / 44% / 62% | 45 |
+| CNN, synthetic→real fine-tune (300-set) | 6.7% (3/45) | 56% / 56% / 64% / 69% | 45 |
+| CNN, real only (300 labels) | 66.7% (30/45) | 91% / 93% / 84% / 91% | 45 |
+| CNN, real only (1500 labels, raw labels, 60 epochs) | 97.8% (220/225) | 99.6% / 100% / 99.6% / 98.7% | 225 |
+| **CNN, real only (1500 labels, after label QA + fine-tune)** | **100% (225/225)** | **100% / 100% / 100% / 100%** | **225** |
 
-The single most useful lesson is the gap between synthetic data and real averaged frames: synthetic
-pre-training alone reaches 0% on real data, while real-only training reaches 66.7%. With only 300
-samples (45 test), confidence intervals are wide; collecting 1–2k more labels is the next accuracy
-lever. One mislabelled sample was found during model review (`captcha_00113`: 7202 → 7207) and fixed.
+- Adding 1200 labelled samples raised real-test whole-string accuracy from **66.7% → 97.8%** on raw labels.
+- Reviewing all 1500 predictions surfaced 14 disagreements: **11 were label typos** (fixed, e.g.
+  `captcha_01424`: 4005→4050, `captcha_00977`: 6511→9511), 2 labels were actually correct and the model
+  was wrong, and 1 was a genuine raw-model error (`captcha_00827`: predicted 4125, true 1125). After
+  correction and a 12-epoch fine-tune, the model makes **0 errors on all 1500** samples (225/225 test).
+- **Caveat:** the 225 test labels were part of that QA review, so 100% is not a pristine holdout
+  estimate. The conservative number is the raw-label 97.8%; a fresh untouched holdout is the next step.
+- The earlier synthetic-only result (0% on real data) remains an important negative ablation: the
+  animated/averaged frame distribution does not match static synthetic renders.
 
 ### Figures
 
@@ -127,16 +134,17 @@ lever. One mislabelled sample was found during model review (`captcha_00113`: 72
 
 ![Training curves](docs/figures/training_curves.png)
 ![Confusion matrices](docs/figures/confusion_matrices.png)
-![Error examples](docs/figures/error_examples.png)
+![Hard cases](docs/figures/error_examples.png)
 
 Synthetic vs real samples: [real_vs_synthetic.png](docs/figures/real_vs_synthetic.png).
 
 ## Status / roadmap
 
 - [x] repository skeleton, data tooling, training/eval pipeline, CI
-- [x] collect 300 real samples + human labelling (one mislabel found and fixed)
+- [x] collect 300 → 1500 real samples + human labelling + model-assisted label QA
 - [x] frame-averaging preprocessing, real-only training, real-test evaluation + figures
-- [ ] collect 1–2k more labels to tighten confidence intervals and improve accuracy
+- [x] 1500-label model: 97.8% raw-label test accuracy; 100% after label QA (caveat in Results)
+- [ ] fresh untouched holdout (and optional more labels) for a pristine accuracy estimate
 - [ ] Core ML export + iPhone latency/size benchmark
 - [ ] integrate as fallback in the [`homework-reminder`](https://github.com/Fang-creater/homework-reminder) iOS app
 
