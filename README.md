@@ -60,8 +60,10 @@ pip install -e ".[dev]"
 # 1) collect captures (images only, no account data)
 python scripts/collect_captchas.py --count 200 --out data/raw_real
 
-# 2) label them with the browser tool (resumable, saves labels.csv)
+# 2) label them with the Tkinter tool (resumable, saves labels.csv)
 python scripts/label_tool.py --data data/raw_real --labels data/labels.csv
+
+# Windows shortcut: double-click scripts/label_tool.bat to resume (with model pre-fill)
 
 # 3) generate synthetic pre-training data
 python scripts/make_synthetic.py --count 20000 --out data/synthetic
