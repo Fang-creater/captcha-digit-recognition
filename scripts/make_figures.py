@@ -47,7 +47,7 @@ def figure_dataset_examples(labels: list[tuple[str, str]], out: pathlib.Path) ->
         axis.axis("off")
     for axis in axes.flat[len(labels[:20]):]:
         axis.axis("off")
-    fig.suptitle("Real captchas (frames averaged), 300 labelled samples", fontsize=12)
+    fig.suptitle(f"Real captchas (frames averaged), {len(labels)} labelled samples", fontsize=12)
     fig.tight_layout()
     fig.savefig(out / "dataset_examples.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
@@ -75,7 +75,7 @@ def figure_frame_averaging(image_name: str, label: str, out: pathlib.Path) -> No
 
 def figure_training(out: pathlib.Path) -> None:
     series = []
-    for name in ("pretrain", "finetune", "realonly"):
+    for name in ("pretrain", "finetune", "realonly", "real1500", "real1500_qa", "final"):
         path = pathlib.Path("runs") / name / "metrics.json"
         if path.exists():
             series.append((name, json.loads(path.read_text(encoding="utf-8"))))
@@ -185,7 +185,13 @@ def predict_all(
 
 
 def figure_errors(rows: list[dict], out: pathlib.Path) -> None:
-    suspicious = [row for row in rows if not row["correct"]][:8]
+    wrong = [row for row in rows if not row["correct"]]
+    if wrong:
+        suspicious = wrong[:8]
+        title = "Failure cases on the real data"
+    else:
+        suspicious = sorted(rows, key=lambda row: row["confidence"])[:8]
+        title = "Lowest-confidence predictions after label QA (hard cases)"
     if not suspicious:
         return
     fig, axes = plt.subplots(2, 4, figsize=(10, 5))
@@ -196,7 +202,7 @@ def figure_errors(rows: list[dict], out: pathlib.Path) -> None:
         axis.axis("off")
     for axis in axes.flat[len(suspicious):]:
         axis.axis("off")
-    fig.suptitle("Failure cases on the real data", fontsize=12)
+    fig.suptitle(title, fontsize=12)
     fig.tight_layout()
     fig.savefig(out / "error_examples.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
@@ -249,11 +255,11 @@ def figure_real_vs_synthetic(synthetic_csv: pathlib.Path, out: pathlib.Path) -> 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--checkpoint", default="runs/finetune/best.pt")
-    parser.add_argument("--eval", default="runs/eval.json")
+    parser.add_argument("--checkpoint", default="runs/real1500/best.pt")
+    parser.add_argument("--eval", default="runs/eval1500.json")
     parser.add_argument("--labels", default="data/labels.csv")
     parser.add_argument("--synthetic", default="data/synthetic/labels.csv")
-    parser.add_argument("--config", default="configs/finetune.yaml")
+    parser.add_argument("--config", default="configs/real1500.yaml")
     parser.add_argument("--out", default="docs/figures")
     args = parser.parse_args()
 
