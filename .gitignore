@@ -42,3 +42,6 @@ dist/
 .codeartsdoer/
 tools/
 
+
+data/*.log
+
