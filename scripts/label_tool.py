@@ -2,11 +2,12 @@
 """Minimal Tkinter labelling tool for 4-digit captchas (no extra dependencies).
 
     python scripts/label_tool.py --data data/raw_real --labels data/labels.csv
+    python scripts/label_tool.py --checkpoint runs/realonly/best.pt   # pre-fill model prediction
 
 The HUSTPass captcha is an animated GIF: frames show the digits scrolling, so the tool
-averages all frames first (same preprocessing as training). Type the four digits, press
-Enter / 保存 → appended to CSV. Resumable: images already in the CSV are skipped.
-Keyboard: Enter = save, Esc = skip.
+averages all frames first (same preprocessing as training). With --checkpoint the current
+model's prediction is pre-filled: press Enter to accept, or type the correct four digits.
+Resumable: images already in the CSV are skipped. Keyboard: Enter = save, Esc = skip.
 """
 
 from __future__ import annotations
@@ -17,9 +18,12 @@ import pathlib
 import tkinter as tk
 from tkinter import messagebox
 
+import torch
 from PIL import Image, ImageTk
 
-from captcha.data import load_captcha_image
+from captcha.config import load_config
+from captcha.data import build_transforms, load_captcha_image
+from captcha.model import CaptchaCNN
 
 IMAGE_SUFFIXES = {".gif", ".png", ".jpg", ".jpeg", ".bmp"}
 
@@ -46,16 +50,45 @@ def append_label(path: pathlib.Path, image: str, label: str) -> None:
         writer.writerow([image, label])
 
 
+class Predictor:
+    def __init__(self, checkpoint: pathlib.Path, config_path: str) -> None:
+        cfg = load_config(config_path)
+        saved = torch.load(checkpoint, map_location="cpu")
+        self.model = CaptchaCNN(
+            width=saved["width"],
+            dropout=saved["dropout"],
+            digits=saved.get("digits", 4),
+        )
+        self.model.load_state_dict(saved["model_state"])
+        self.model.eval()
+        self.transform = build_transforms(cfg, train=False)
+
+    def predict(self, image: Image.Image) -> tuple[str, float]:
+        with torch.no_grad():
+            logits = self.model(self.transform(image).unsqueeze(0))[0]
+            probabilities = torch.softmax(logits, dim=1)
+            prediction = "".join(str(int(index)) for index in logits.argmax(dim=1))
+            confidence = float(probabilities.max(dim=1).values.mean())
+        return prediction, confidence
+
+
 class Labeller:
-    def __init__(self, root: tk.Tk, images: list[pathlib.Path], labels_path: pathlib.Path) -> None:
+    def __init__(
+        self,
+        root: tk.Tk,
+        images: list[pathlib.Path],
+        labels_path: pathlib.Path,
+        predictor: Predictor | None,
+    ) -> None:
         self.root = root
         self.images = images
         self.labels_path = labels_path
+        self.predictor = predictor
         self.index = 0
         self.photo: ImageTk.PhotoImage | None = None
 
         root.title("4-digit captcha labelling")
-        root.geometry("560x400")
+        root.geometry("620x460")
         root.configure(padx=16, pady=12)
 
         self.image_label = tk.Label(root, bg="#f2f2f7")
@@ -63,6 +96,9 @@ class Labeller:
 
         self.info = tk.StringVar(value="")
         tk.Label(root, textvariable=self.info, fg="#555").pack(pady=(8, 2))
+
+        self.prediction = tk.StringVar(value="")
+        tk.Label(root, textvariable=self.prediction, font=("Consolas", 14), fg="#1b6bff").pack()
 
         self.entry = tk.Entry(root, font=("Consolas", 20), justify="center", width=8)
         self.entry.pack(pady=6)
@@ -80,15 +116,25 @@ class Labeller:
     def show_current(self) -> None:
         if self.index >= len(self.images):
             self.info.set("全部标完啦 🎉  可以关闭窗口")
+            self.prediction.set("")
             self.image_label.configure(image="")
             return
         path = self.images[self.index]
         image = load_captcha_image(path)
-        image = image.resize((image.width * 4, image.height * 4), Image.NEAREST)
-        self.photo = ImageTk.PhotoImage(image)
+        display = image.resize((image.width * 4, image.height * 4), Image.NEAREST)
+        self.photo = ImageTk.PhotoImage(display)
         self.image_label.configure(image=self.photo)
         self.info.set(f"{self.index + 1} / {len(self.images)} · {path.name}")
         self.entry.delete(0, "end")
+
+        if self.predictor is None:
+            self.prediction.set("")
+        else:
+            prediction, confidence = self.predictor.predict(image)
+            self.prediction.set(f"模型预测：{prediction}   (置信度 {confidence:.0%})")
+            if len(prediction) == 4 and prediction.isdigit():
+                self.entry.insert(0, prediction)
+
         self.entry.focus_set()
 
     def save(self) -> None:
@@ -113,6 +159,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default="data/raw_real")
     parser.add_argument("--labels", default="data/labels.csv")
+    parser.add_argument("--checkpoint", default=None)
+    parser.add_argument("--config", default="configs/realonly.yaml")
     args = parser.parse_args()
 
     data_dir = pathlib.Path(args.data)
@@ -125,8 +173,17 @@ def main() -> None:
         raise SystemExit(f"no images in {data_dir}; run scripts/collect_captchas.py first")
     print(f"{len(images)} images, {len(labels)} labelled, {len(pending)} pending")
 
+    predictor = None
+    if args.checkpoint:
+        checkpoint = pathlib.Path(args.checkpoint)
+        if checkpoint.exists():
+            predictor = Predictor(checkpoint, args.config)
+            print(f"model pre-fill enabled: {checkpoint}")
+        else:
+            print(f"checkpoint not found, no pre-fill: {checkpoint}")
+
     root = tk.Tk()
-    Labeller(root, pending, labels_path)
+    Labeller(root, pending, labels_path, predictor)
     root.mainloop()
 
 
