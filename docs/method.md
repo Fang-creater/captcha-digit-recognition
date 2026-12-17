@@ -2,9 +2,9 @@
 
 [Results](results.md) · [Reproduction](reproduction.md) · [Scope](ethics.md)
 
-## Measurement question
+## Objectives
 
-Can a model trained on rendered digits transfer to images from one real source? A second question concerns the relationship between digit accuracy and exact agreement with an entire four-character label.
+I examined the transfer of a digit classifier from rendered images to one real source and quantified the difference between per-position accuracy and exact agreement with the entire four-character label.
 
 ## Historical study design
 

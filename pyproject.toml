@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "captcha-digit-recognition"
 version = "0.1.0"
-description = "Reproducible 4-digit captcha recognition (HUSTPass-style) with PyTorch and Core ML export"
+description = "Offline evaluation of four-digit recognition under distribution shift and label revision"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -19,6 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.5"]
+figures = ["matplotlib>=3.7"]
 coreml = ["coremltools>=8.0"]
 
 [tool.setuptools]

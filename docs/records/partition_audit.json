@@ -1,0 +1,34 @@
+{
+  "comparison": "SHA-256 of original file bytes",
+  "partitions": {
+    "train": {
+      "images": 1050,
+      "unique_paths": 1050,
+      "unique_files_by_content": 1050
+    },
+    "val": {
+      "images": 225,
+      "unique_paths": 225,
+      "unique_files_by_content": 225
+    },
+    "test": {
+      "images": 225,
+      "unique_paths": 225,
+      "unique_files_by_content": 225
+    }
+  },
+  "shared": {
+    "train_val": {
+      "paths": 0,
+      "file_digests": 0
+    },
+    "train_test": {
+      "paths": 0,
+      "file_digests": 0
+    },
+    "val_test": {
+      "paths": 0,
+      "file_digests": 0
+    }
+  }
+}
