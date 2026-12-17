@@ -138,6 +138,37 @@ Two hand-labelled real sets: **300** samples (210 train / 45 val / 45 test) and 
 
 Synthetic vs real samples: [real_vs_synthetic.png](docs/figures/real_vs_synthetic.png).
 
+## Inference performance
+
+The repository includes a deterministic **model-only** CPU benchmark. It reports parameter count,
+checkpoint size, latency percentiles, and throughput for batch sizes 1, 8, 16, and 32. Image decoding
+and animated-GIF frame averaging are intentionally excluded and documented as separate preprocessing
+costs. This prevents an end-to-end number from hiding a change in data handling.
+
+```bash
+python scripts/benchmark_inference.py --checkpoint runs/final/best.pt \
+  --batch-sizes 1 8 16 32 --threads 1 --output runs/benchmark.json
+```
+
+The JSON report records the machine, PyTorch version, thread count, warm-up count, and timed iterations.
+Do not compare raw latency numbers across machines; compare the reported setup and use the same command.
+The exact captured report behind the table is version-controlled in
+[`docs/benchmark_final_cpu.json`](docs/benchmark_final_cpu.json).
+
+### Recorded CPU result
+
+The final checkpoint contains **1,146,632 trainable parameters** and is **4.61 MB** on disk. The table
+below was measured with the command above on an Intel CPU, Windows 10, PyTorch 2.5.1+cpu, and one
+PyTorch thread (20 warm-up passes, 100 timed passes per batch size). It is a reproducible reference,
+not a device-independent deployment claim.
+
+| Batch size | Mean latency | p95 latency | Throughput |
+| ---: | ---: | ---: | ---: |
+| 1 | 9.45 ms | 11.29 ms | 105.85 images/s |
+| 8 | 61.53 ms | 65.93 ms | 130.02 images/s |
+| 16 | 128.25 ms | 155.38 ms | 124.75 images/s |
+| 32 | 243.12 ms | 253.86 ms | 131.62 images/s |
+
 ## Status / roadmap
 
 - [x] repository skeleton, data tooling, training/eval pipeline, CI
@@ -145,6 +176,7 @@ Synthetic vs real samples: [real_vs_synthetic.png](docs/figures/real_vs_syntheti
 - [x] frame-averaging preprocessing, real-only training, real-test evaluation + figures
 - [x] 1500-label model: 97.8% raw-label test accuracy; 100% after label QA (caveat in Results)
 - [ ] fresh untouched holdout (and optional more labels) for a pristine accuracy estimate
+- [x] reproducible CPU model-inference benchmark (latency, throughput, parameter count, checkpoint size)
 - [ ] Core ML export + iPhone latency/size benchmark
 - [ ] integrate as fallback in the [`homework-reminder`](https://github.com/Fang-creater/homework-reminder) iOS app
 

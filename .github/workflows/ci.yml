@@ -25,3 +25,5 @@ jobs:
           python scripts/split_dataset.py
       - name: One-epoch smoke training
         run: python -m captcha.train --config configs/smoke.yaml --limit 200
+      - name: CPU inference benchmark
+        run: python scripts/benchmark_inference.py --config configs/smoke.yaml --batch-sizes 1 8 --warmup 2 --runs 5 --output runs/benchmark.json

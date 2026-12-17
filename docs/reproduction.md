@@ -64,6 +64,17 @@ python -m captcha.export_onnx --checkpoint runs/best.pt --output runs/model.onnx
 python deploy/coreml/convert.py --checkpoint runs/best.pt --output runs/model.mlpackage
 ```
 
+## 8. CPU model-inference benchmark
+
+```bash
+python scripts/benchmark_inference.py --checkpoint runs/final/best.pt \
+  --batch-sizes 1 8 16 32 --threads 1 --output runs/benchmark.json
+```
+
+The report measures only the neural-network forward pass. It does not include decoding an image or
+averaging the frames of an animated GIF. Record the output JSON together with any latency or throughput
+claim, since CPU model, operating system, PyTorch version, and the chosen thread count affect the result.
+
 ## Reproducibility rules
 
 - Never train on the real test split; don't tune hyperparameters against it repeatedly.

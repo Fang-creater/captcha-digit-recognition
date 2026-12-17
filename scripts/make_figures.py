@@ -138,7 +138,6 @@ def predict_all(
     if not checkpoint.exists():
         return []
     cfg = load_config(config_path)
-    device = torch.device("cpu")
     saved = torch.load(checkpoint, map_location="cpu")
     digits = saved.get("digits", 4)
     model = CaptchaCNN(width=saved["width"], dropout=saved["dropout"], digits=digits)
@@ -224,7 +223,7 @@ def figure_architecture(out: pathlib.Path) -> None:
         axis.add_patch(plt.Rectangle((x, y), width, height, facecolor=color, edgecolor="#555"))
         axis.text(x + width / 2, y + height / 2, text, ha="center", va="center", fontsize=9)
     for start in (0.15, 0.37, 0.53, 0.69, 0.88):
-        axis.annotate("", xy=(start + 0.025, 0.7), xytext=(start, 0.7), arrowprops=dict(arrowstyle="->"))
+        axis.annotate("", xy=(start + 0.025, 0.7), xytext=(start, 0.7), arrowprops={"arrowstyle": "->"})
     axis.set_xlim(0, 1)
     axis.set_ylim(0, 1)
     fig.suptitle("CaptchaCNN: shared trunk + one 10-way head per digit", fontsize=12)
