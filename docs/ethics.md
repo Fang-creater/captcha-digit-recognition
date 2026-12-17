@@ -1,32 +1,7 @@
-# Ethics and scope
+# Scope and data handling
 
-This repository is a **personal research / engineering project** about recognising the 4-digit captcha
-of my own university's login page, so that my own homework-reminder app can re-login automatically
-without me typing the code every time.
+The original motivation was a personal university account workflow. The images came from one university login CAPTCHA format. This repository reports an offline study of annotation quality, distribution shift and computation cost. A CAPTCHA is an access control. Owning an account does not in itself authorize automated collection or circumvention.
 
-## What this project is
+Use the aggregate records for review. Do not use this work to automate logins, defeat access controls or interact with another person's account. Follow the data owner's terms and obtain permission before collecting or processing any additional material.
 
-- A reproducible ML pipeline: data collection → human labelling → training → evaluation → deployment.
-- An educational artifact for my graduate-school application, with honest reporting of accuracy.
-
-## What this project is **not**
-
-- Not a captcha-solving service or public API.
-- Not a tool for accessing other people's accounts.
-- Not a way to bypass rate limits or security controls. Requests are deliberately throttled
-  (`--delay`) and collection is limited to a small number of samples for research.
-
-## Data handling
-
-- Only captcha images and labels are stored; no account names, passwords, cookies or session tokens.
-- Raw captcha images and labels are excluded from git (see `.gitignore`).
-- If model weights trained on real captchas are released, that is done carefully and only alongside
-  this document; synthetic-only weights can be released openly.
-
-## Responsible use
-
-- If you are not the account owner, don't use this.
-- If a site's terms prohibit automated login, follow them; this project can be used purely as an OCR
-  benchmark with synthetic data.
-- Report accuracy honestly, including failures; do not present synthetic-test numbers as real-world
-  performance.
+Raw datasets, per-image label manifests, model checkpoints and account information are excluded from this release. Some existing figures contain selected examples. The aggregate CSV contains only sample and agreement counts. Numbers from label review are kept separate from the original evaluation.

@@ -1,4 +1,4 @@
-# Short fine-tune after label QA (13 corrected labels) from the 1500-sample model.
+# First fine-tune after review. The original label revision count is unverified.
 seed: 46
 
 data:

@@ -1,71 +1,25 @@
-# Reproduction
+# Reproducing the published analysis
 
-## Environment
+## Recalculate the table
 
-- Python 3.10+; PyTorch 2.x; CPU is enough for this model (a GPU is faster but not required).
-- Core ML conversion only on macOS (`coremltools`); CI uses `macos-14`.
-
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-```
-
-## 1. Collect real captchas (small, throttled)
+From the root of a fresh checkout, run the following with Python 3.10 or newer.
 
 ```bash
-python scripts/collect_captchas.py --count 200 --out data/raw_real
+python scripts/report_results.py
 ```
 
-## 2. Label them (human step)
+The command reads [evaluation_counts.csv](evaluation_counts.csv), checks that the reported counts are compatible and prints image-level accuracy and Wilson intervals. It labels the two reviewed rows separately. No external data, network connection or additional package is required for this command.
+
+## Run the checks
+
+In a virtual environment with the project dependencies installed, run:
 
 ```bash
-python scripts/label_tool.py --data data/raw_real --labels data/labels.csv
+python -m pytest
 ```
 
-Run the Tkinter window, type four digits per image (frames are averaged), press Enter to save. Resumable at any time.
-For best results label at least ~300 images; 800–1500 gives tighter confidence intervals.
+[Evidence tests](../tests/test_evidence.py) check that the report works outside the repository root, that the reviewed rows remain separate and that stored CPU throughput agrees with batch size and mean latency to rounding precision.
 
-## 3. Synthetic pre-training data
+## Limits of reproduction
 
-```bash
-python scripts/make_synthetic.py --count 20000 --out data/synthetic
-```
-
-## 4. Deterministic splits
-
-```bash
-python scripts/split_dataset.py
-```
-
-The script prints real/synthetic counts per split and whether a real test holdout exists.
-
-## 5. Train
-
-```bash
-python -m captcha.train --config configs/default.yaml
-```
-
-Outputs: `runs/best.pt`, `runs/metrics.json`. Training a few epochs on a small dataset takes minutes on
-CPU; the default config is a starting point, not a tuned recipe.
-
-## 6. Evaluate
-
-```bash
-python -m captcha.evaluate --config configs/default.yaml --checkpoint runs/best.pt --output runs/eval.json
-```
-
-## 7. Core ML export
-
-Local (macOS) or GitHub Actions → "Export Core ML" workflow:
-
-```bash
-python -m captcha.export_onnx --checkpoint runs/best.pt --output runs/model.onnx
-python deploy/coreml/convert.py --checkpoint runs/best.pt --output runs/model.mlpackage
-```
-
-## Reproducibility rules
-
-- Never train on the real test split; don't tune hyperparameters against it repeatedly.
-- Record the commit hash, config file, seed and dataset size together with every reported number.
-- Report real and synthetic test metrics separately.
+The CSV summarizes six local evaluations. The [timing report](benchmark_final_cpu.json) contains environment metadata and aggregate latencies. The original label revisions, training images, weights and individual timing samples are outside this release. The public checks can verify the arithmetic and reporting protocol. They cannot independently reconstruct predictions, certify the original labels or recover the latency distribution.

@@ -1,0 +1,7 @@
+run,images,exact,digit_1,digit_2,digit_3,digit_4
+pretrain,45,0,6,20,20,28
+finetune,45,3,25,25,29,31
+realonly,45,30,41,42,38,41
+real1500,225,220,224,225,224,222
+real1500_qa,225,224,225,225,224,225
+final,225,225,225,225,225,225

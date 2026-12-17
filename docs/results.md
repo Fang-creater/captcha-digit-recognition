@@ -1,91 +1,41 @@
-# Results
+# Evaluation record
 
-Two hand-labelled real sets were collected and labelled by the author:
+[Overview](../README.md) · [Counts](evaluation_counts.csv) · [CPU measurements](benchmark_final_cpu.json)
 
-- **300 samples**: 210 train / 45 val / **45 test**
-- **1500 samples**: 1050 train / 225 val / **225 test**
+## Historical evaluations
 
-The real test split is never used for training or model selection. All figures are in
-`docs/figures/`.
+The unit of evaluation is one image. Exact match requires four correct positions. The numerator in each position column counts correct predictions over the same images. The counts are reconstructed by multiplying the saved accuracy by the image count and rounding to the nearest integer.
 
-## Main table
+| Run | Exact | Position 1 | Position 2 | Position 3 | Position 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Synthetic only | 0/45 | 6 | 20 | 20 | 28 |
+| Synthetic, then real | 3/45 | 25 | 25 | 29 | 31 |
+| Real, small set | 30/45 | 41 | 42 | 38 | 41 |
+| Real, larger set before review | 220/225 | 224 | 225 | 224 | 222 |
 
-| Model / training data | Whole-string | Per-digit accuracy (pos 1→4) | Test set | Notes |
-|---|---|---|---|---|
-| iOS Vision OCR | TBD | TBD | real | baseline, to measure on device |
-| Tesseract | TBD | TBD | real | optional baseline |
-| CNN, synthetic only (300-set, 8 epochs) | 0.0% (0/45) | 13% / 44% / 44% / 62% | 45 | strong synthetic→real gap |
-| CNN, synthetic pre-train → real fine-tune (300-set) | 6.7% (3/45) | 56% / 56% / 64% / 69% | 45 | insufficient real signal |
-| CNN, real only (300 labels, 80 epochs) | 66.7% (30/45) | 91% / 93% / 84% / 91% | 45 | previous baseline |
-| CNN, real only (1500 labels, raw labels, 60 epochs) | 97.8% (220/225) | 99.6% / 100% / 99.6% / 98.7% | 225 | raw-label estimate |
-| **CNN, real only (1500 labels, after label QA + 12-epoch fine-tune)** | **100% (225/225)** | **100% / 100% / 100% / 100%** | **225** | see caveat |
+Five strings disagreed with the original annotations in the larger experiment. The four position counts sum to 895 correct digits out of 900. Reporting only the digit rate would hide the difference between 99.4% digit agreement and 97.8% exact agreement.
 
-## Label QA (human-in-the-loop)
+The training schedules differ. The synthetic run used 3,000 training samples over 8 epochs. Adaptation used 210 real training images over 30 epochs. The small real-only run used 210 images over 80 epochs. The larger run used 1,050 over 60 epochs. These comparisons cannot isolate the effect of sample count or pretraining.
 
-The 60-epoch model's predictions on all 1500 labelled images were reviewed against the averaged
-frames. 14 disagreements were found:
+## Label review
 
-- **11 label typos** were corrected, e.g. `captcha_01424` 4005→4050, `captcha_00977` 6511→9511,
-  `captcha_00698` 1541→1511;
-- **2 labels were actually correct** and the model was wrong (`captcha_00781`, `captcha_01162`); the
-  model's original predictions were kept as truth;
-- **1 genuine model error** on the raw model (`captcha_00827`: predicted 4125, true 1125).
+Predictions on the 1,500-image collection informed a review that included the test partition. The saved reports show 224/225 after a 15-epoch follow-up and 225/225 after a further 12 epochs. These numbers describe consistency with reviewed labels. They cannot estimate accuracy on new images.
 
-After correcting labels and a 12-epoch fine-tune from the 60-epoch checkpoint on the corrected
-train/val splits, the model makes **0 errors on all 1500** images (including 225/225 test).
+Historical notes disagree about the number of edits. The original and corrected label manifests are unavailable as a versioned pair, so no exact correction count is claimed. To obtain an independent estimate, a separate, authorized dataset would need independently prepared labels, duplicate checks, and a fixed evaluation protocol decided before viewing predictions.
 
-**Caveat:** because the 225 test labels were part of the QA review, the 100% number is not a pristine
-held-out estimate — it is an upper-bound/consistency check. The conservative estimate is the
-**raw-label 97.8% (220/225)**. A fresh untouched holdout (and optionally more labels) is the next
-measurement step.
+## Uncertainty
 
-Lessons:
+The [report script](../scripts/report_results.py) calculates two-sided 95% Wilson intervals from exact matches, treating images as independent Bernoulli trials. The intervals describe sampling uncertainty conditional on the recorded annotations. They do not cover label errors, related samples, selection bias or shifts in the generating process.
 
-- **Data volume matters most here**: 300 → 1500 labels moved real-test accuracy 66.7% → 97.8%.
-- **Synthetic pre-training did not transfer** (0% real-test); static synthetic renders do not match
-  the blur/ghosting of averaged GIF frames. Real labels were the decisive factor.
-- **Model-assisted QA works**: the 60-epoch model surfaced label typos that manual labelling missed;
-  each disagreement was checked visually rather than trusted blindly.
+## CPU timing
 
-## Ablations
+The recorded run used one PyTorch thread, 20 warm-ups and 100 timed forward passes per batch size on preallocated random inputs. The model was in evaluation mode. The checkpoint was 4,609,838 bytes. Wall-clock timings exclude image decoding, preprocessing and queueing.
 
-| Variant | Whole-string | Comment |
-|---|---|---|
-| synthetic-only pre-training | 0.0% | domain gap vs averaged frames |
-| synthetic + real fine-tune (300) | 6.7% | better than synthetic-only, far below real-only |
-| real-only, 300 labels | 66.7% | 45 test images; wide CI |
-| real-only, 1500 labels | 97.8% | 225 test images; raw labels |
-| real-only, 1500 labels, QA + fine-tune | 100% | test labels were QA-reviewed (caveat) |
-| shift/scale TTA (7 views, 300-label model) | no gain | dropped |
+| Batch | Mean (ms/batch) | p50 | p95 | Images/s |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 9.447 | 9.231 | 11.292 | 105.85 |
+| 8 | 61.531 | 60.988 | 65.930 | 130.02 |
+| 16 | 128.254 | 124.293 | 155.375 | 124.75 |
+| 32 | 243.121 | 241.691 | 253.858 | 131.62 |
 
-## Figures
-
-- `docs/figures/frame_averaging.png` — animated GIF frames + averaged composite (the key insight).
-- `docs/figures/dataset_examples.png` — labeled real examples after averaging.
-- `docs/figures/training_curves.png` — loss / validation accuracy across runs.
-- `docs/figures/confusion_matrices.png` — per-position 10×10 confusion matrix on the real test set.
-- `docs/figures/error_examples.png` — lowest-confidence predictions after label QA (hard cases).
-- `docs/figures/architecture.png` — CaptchaCNN block diagram.
-- `docs/figures/real_vs_synthetic.png` — real averaged frames vs synthetic renders.
-
-## Deployment
-
-| Item | Value |
-|---|---|
-| Core ML package size | TBD |
-| iPhone latency (per image) | TBD |
-| Quantised size / accuracy | TBD |
-
-## Reproduction
-
-```bash
-python scripts/split_dataset.py
-python -m captcha.train --config configs/real1500.yaml          # 60 epochs, 1050 real train
-python -m captcha.train --config configs/final.yaml --init runs/real1500_qa/best.pt
-python -m captcha.evaluate --config configs/final.yaml --checkpoint runs/final/best.pt --output runs/eval_final.json
-python scripts/make_figures.py --checkpoint runs/final/best.pt --eval runs/eval_final.json
-```
-
-Report the commit hash, config, seed and dataset size alongside any number. The raw labels and the
-QA-corrected labels differ by 12 entries; both live locally in `data/labels.csv` history and are not
-committed (privacy).
+Throughput equals 1,000 times batch size divided by mean latency in milliseconds. The dip at batch 16 and the small difference between 8 and 32 warrant repeated runs before choosing a batch size. No mobile performance result was recorded.
